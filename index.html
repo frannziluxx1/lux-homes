@@ -17,7 +17,8 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-html,body{overflow-x:clip}
+html,body{overflow-x:hidden;overflow-x:clip;scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 body{margin:0;font-family:var(--sans);font-weight:400;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 h1,h2,h3,.serif{font-family:var(--serif);font-weight:500;color:var(--black)}
 img{display:block;max-width:100%}
@@ -443,6 +444,16 @@ header.site{transition:background .45s ease,color .45s ease,box-shadow .45s ease
 .frow:nth-child(2){animation-delay:.08s}.frow:nth-child(3){animation-delay:.16s}.frow:nth-child(4){animation-delay:.24s}.frow:nth-child(5){animation-delay:.32s}
 .acard{transition:transform .55s cubic-bezier(.19,1,.22,1),box-shadow .55s ease}
 .acard:hover{transform:translateY(-6px);box-shadow:0 26px 50px rgba(20,17,12,.22)}
+/* ===== FIXES: sticky menu header, hidden page scrollbars, image loading ===== */
+.modal{scrollbar-width:none;-ms-overflow-style:none}
+.modal::-webkit-scrollbar{display:none;width:0;height:0}
+/* menu header lives outside the scroll area, so it can never scroll away */
+#menu{overflow:hidden}
+#menu.open{display:flex;flex-direction:column}
+#menu .mtop{position:relative;top:auto;flex-shrink:0}
+#menu .mwrap{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+#menu .mwrap::-webkit-scrollbar{display:none;width:0;height:0}
+.dthumbs img,.savedrow img{background:var(--panel2)}
 @media(prefers-reduced-motion:reduce){
 *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 .rv,.rv-l,.rv-r,.rv-z{opacity:1;transform:none}
@@ -460,6 +471,12 @@ header.site{transition:background .45s ease,color .45s ease,box-shadow .45s ease
 (function(){var l=document.getElementById('loader');if(!l)return;var gone=false;
 function hideLoader(){if(gone)return;gone=true;l.classList.add('done');setTimeout(function(){l.style.display='none'},820)}
 setTimeout(hideLoader,700);setTimeout(hideLoader,1500);})();
+/* Image safety net: any image that fails to load swaps once to a known-good
+   photo instead of staying blank. Registered now, before any image below
+   this script can finish (or fail) loading, and it also covers images the
+   app injects later (cards, galleries, saved homes). */
+window.__imgFallback=function(img){if(!img||img.dataset.fbk)return;img.dataset.fbk='1';img.src='assets/asset-001.jpg'};
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG')window.__imgFallback(t)},true);
 </script>
 
 <header class="site" id="siteHeader"><div class="bar">
@@ -471,8 +488,8 @@ setTimeout(hideLoader,700);setTimeout(hideLoader,1500);})();
 </div></div></header>
 
 <div id="menu" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true">
-<div class="mwrap">
 <div class="mtop"><span class="wordmark">Lux Homes</span><button class="closex" onclick="closeMenu()" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div class="mwrap">
 <div class="mbody">
 <nav class="mlinks">
 <a href="#" onclick="menuGo(event,'home')"><span class="mnum">01</span>Home</a>
@@ -500,7 +517,7 @@ setTimeout(hideLoader,700);setTimeout(hideLoader,1500);})();
 <main id="viewHome" class="page active">
 <!-- HERO -->
 <section class="hero">
-<div class="hbg"><video autoplay muted loop playsinline preload="auto" poster="assets/asset-002.jpg" aria-label="Video tour through a bright, modern luxury home"><source src="assets/asset-003.mp4" type="video/mp4"><img src="assets/asset-004.jpg" alt="Luxury home with pool at dusk in Lekki, Lagos"></video></div>
+<div class="hbg"><video autoplay muted loop playsinline preload="auto" poster="assets/asset-003.jpg" aria-label="Video tour through a bright, modern luxury home"><source src="assets/asset-004.mp4" type="video/mp4"><img src="assets/asset-004.jpg" alt="Luxury home with pool at dusk in Lekki, Lagos"></video></div>
 <div class="hcap"><div class="micro">Lagos · Abuja · Port Harcourt · Ibadan · Enugu</div><p>Step Inside Nigeria's Finest Homes</p></div>
 <div class="scrolldown"><span>Scroll</span><i></i></div>
 </section>
@@ -531,7 +548,7 @@ setTimeout(hideLoader,700);setTimeout(hideLoader,1500);})();
 </section>
 
 <!-- VIDEO BAND -->
-<section class="band band--feature"><video autoplay muted loop playsinline preload="metadata" poster="assets/asset-005.jpg" aria-label="Video tour through a bright, elegant living room"><source src="assets/asset-006.mp4" type="video/mp4"></video>
+<section class="band band--feature"><video autoplay muted loop playsinline preload="metadata" poster="assets/asset-006.jpg" aria-label="Video tour through a bright, elegant living room"><source src="assets/asset-007.mp4" type="video/mp4"></video>
 <div class="bcap rv"><div class="micro">The Art of Arrival</div><div class="q">"A home is not measured in square metres alone, but in the life it makes possible."</div></div>
 </section>
 
@@ -798,14 +815,14 @@ const PAGES={home:'viewHome',listings:'viewListings',areas:'pageAreas',agents:'p
 let currentPage='home';
 function updateHeader(){header.classList.toggle('solid',currentPage!=='home'||window.scrollY>window.innerHeight*0.82)}
 window.addEventListener('scroll',updateHeader,{passive:true});
-function showPage(name,fromHash){if(!PAGES[name])name='home';currentPage=name;Object.keys(PAGES).forEach(k=>document.getElementById(PAGES[k]).classList.toggle('active',k===name));window.scrollTo({top:0});updateHeader();observeRv();if(!fromHash){try{history.replaceState(null,'',name==='home'?'#':'#'+name)}catch(e){}}}
+function showPage(name,fromHash){if(!PAGES[name])name='home';currentPage=name;Object.keys(PAGES).forEach(k=>document.getElementById(PAGES[k]).classList.toggle('active',k===name));window.scrollTo({top:0});updateHeader();observeRv();wakeImages(document.getElementById(PAGES[name]));if(!fromHash){try{history.replaceState(null,'',name==='home'?'#':'#'+name)}catch(e){}}}
 function goHome(e){if(e)e.preventDefault();showPage('home')}
 function showListings(status){showPage('listings');if(status!==undefined)setStatus(status);else renderGrid()}
 function goSection(id){showPage(PAGES[id]?id:'home')}
 function goInquire(){showPage('inquire')}
 function areaGo(name,city){showPage('listings');if(name==='Maitama, Abuja'){document.getElementById('fCity').value='Abuja';document.getElementById('fSearch').value='Maitama'}else{document.getElementById('fCity').value='';document.getElementById('fSearch').value=name.split(',')[0]}renderGrid()}
 function footGo(e,kind){e.preventDefault();if(kind==='listings')showListings();else if(kind==='sale')showListings('sale');else if(kind==='rent')showListings('rent');else if(kind==='saved')openSaved();else showPage(PAGES[kind]?kind:'home')}
-function openMenu(){const m=document.getElementById('menu');m.classList.add('open');m.setAttribute('aria-hidden','false');m.scrollTop=0;const b=document.getElementById('menuBtn');if(b)b.setAttribute('aria-expanded','true');document.body.classList.add('menu-open');document.body.style.overflow='hidden'}
+function openMenu(){const m=document.getElementById('menu');m.classList.add('open');m.setAttribute('aria-hidden','false');const mw=m.querySelector('.mwrap');if(mw)mw.scrollTop=0;wakeImages(m);const b=document.getElementById('menuBtn');if(b)b.setAttribute('aria-expanded','true');document.body.classList.add('menu-open');document.body.style.overflow='hidden'}
 function closeMenu(){const m=document.getElementById('menu');if(!m.classList.contains('open'))return;m.classList.remove('open');m.setAttribute('aria-hidden','true');const b=document.getElementById('menuBtn');if(b)b.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open');document.body.style.overflow=''}
 function menuGo(e,dest){e.preventDefault();closeMenu();if(dest==='listings')showListings();else showPage(PAGES[dest]?dest:'home')}
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(PAGES[h]&&h!==currentPage)showPage(h,true)});
@@ -816,6 +833,10 @@ function slideTrack(id,dir){const t=document.getElementById(id);const card=t.que
 let rvObs;
 function observeRv(){if(!('IntersectionObserver' in window)){document.querySelectorAll('.rv,.rv-l,.rv-r,.rv-z').forEach(el=>el.classList.add('in'));return}if(!rvObs){rvObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');rvObs.unobserve(en.target)}}),{threshold:0.12})}document.querySelectorAll('.rv:not(.in),.rv-l:not(.in),.rv-r:not(.in),.rv-z:not(.in)').forEach(el=>rvObs.observe(el))}
 
+/* image loading: when a page or overlay is shown, force any lazy image
+   inside it to load now — lazy images inside hidden (display:none) pages
+   can otherwise sit unloaded indefinitely in some mobile browsers. */
+function wakeImages(root){if(!root||!root.querySelectorAll)return;root.querySelectorAll('img[loading="lazy"]').forEach(function(img){img.loading='eager'})}
 /* detail */
 function openDetail(id){const h=HOMES.find(x=>x.id===id);const a=agentOf(h);document.getElementById('dRef').textContent='LH-'+h.id+' · '+h.area+', '+h.city;const dc=document.getElementById('detailContent');dc.dataset.home=id;dc.innerHTML=`
 <div class="dgal"><img class="main" id="dMain" src="${h.gallery[0]}" alt="${h.title}"><div class="dthumbs">${h.gallery.map((g,i)=>`<img src="${g}" class="${i===0?'on':''}" alt="View ${i+1} of ${h.title}" onclick="swapGal(this,'${g}')">`).join('')}</div></div>
@@ -943,7 +964,7 @@ if(document.hidden){vids.forEach(function(v){v.pause()})}else{applyAll()}
 })();
 /* init */
 document.getElementById('nameField').style.display='none';
-updateAuthBtn();renderCarousel();renderAreas();renderFlagship();renderAgents();renderGrid();updateSavedCount();observeRv();updateHeader();
+updateAuthBtn();renderCarousel();renderAreas();renderFlagship();renderAgents();renderGrid();updateSavedCount();observeRv();updateHeader();wakeImages(document.getElementById('viewHome'));
 const startH=(location.hash||'').replace('#','');if(PAGES[startH]&&startH!=='home')showPage(startH,true);
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('video').forEach(v=>{v.removeAttribute('autoplay');v.pause()})}
 </script>
