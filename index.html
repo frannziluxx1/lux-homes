@@ -448,6 +448,13 @@ body.menu-open main,body.menu-open header.site,body.menu-open footer,body.menu-o
 <body>
 
 <div id="loader" aria-hidden="true"><div class="mono">LH</div><div class="lname">Lux Homes</div><div class="lbar"><i></i></div></div>
+<script>
+/* Intro loader: purely time-based. This runs the moment the loader markup is
+   parsed, so it never waits for the rest of the page, images or videos. */
+(function(){var l=document.getElementById('loader');if(!l)return;var gone=false;
+function hideLoader(){if(gone)return;gone=true;l.classList.add('done');setTimeout(function(){l.style.display='none'},820)}
+setTimeout(hideLoader,700);setTimeout(hideLoader,1500);})();
+</script>
 
 <header class="site" id="siteHeader"><div class="bar">
 <button class="menubtn" id="menuBtn" onclick="openMenu()" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="lines"><i></i><i></i></span><span>Menu</span></button>
@@ -882,8 +889,6 @@ document.getElementById('nameField').style.display='none';
 updateAuthBtn();renderCarousel();renderAreas();renderFlagship();renderAgents();renderGrid();updateSavedCount();observeRv();updateHeader();
 const startH=(location.hash||'').replace('#','');if(PAGES[startH]&&startH!=='home')showPage(startH,true);
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('video').forEach(v=>{v.removeAttribute('autoplay');v.pause()})}
-setTimeout(()=>document.getElementById('loader').classList.add('done'),1000);
-setTimeout(()=>{const l=document.getElementById('loader');if(l)l.style.display='none'},2000);
 </script>
 </body>
 </html>
