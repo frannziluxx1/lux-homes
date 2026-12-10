@@ -717,6 +717,49 @@ footer .fmark{font-size:clamp(26px,3.6vw,40px)}
 .frow:hover .fp{color:var(--bronze);transform:translateX(-4px)}
 .tile .tn,.acard .an .nm{transition:transform .6s cubic-bezier(.19,1,.22,1)}
 .tile:hover .tn,.acard:hover .an .nm{transform:translateY(-4px)}
+/* ===== ROUND SIX: footer locked to 2 columns on phones + 3D cube page switch ===== */
+/* footer: the four groups are pinned into a true two-column grid at EVERY
+   width — Contact over Head Office in column one, Explore over Company in
+   column two. The old phone rule collapsed the grid into one stacked
+   column; that collapse is gone. Phones keep both columns with tighter
+   padding, a centre divider and smaller type so nothing squeezes or
+   overflows. The footer is a single shared element, so this layout holds
+   identically on Home, Exclusive Listings and every other page. */
+.fgrid{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:row;column-gap:0;row-gap:42px}
+.fgrid .fgroup:nth-child(1){grid-column:1;grid-row:1;border-left:0;padding-left:0;padding-right:clamp(40px,5.5vw,92px)}
+.fgrid .fgroup:nth-child(2){grid-column:1;grid-row:2;border-left:0;padding-left:0;padding-right:clamp(40px,5.5vw,92px)}
+.fgrid .fgroup:nth-child(3){grid-column:2;grid-row:1;border-left:1px solid rgba(255,255,255,.1);padding-left:clamp(40px,5.5vw,92px);padding-right:0}
+.fgrid .fgroup:nth-child(4){grid-column:2;grid-row:2;border-left:1px solid rgba(255,255,255,.1);padding-left:clamp(40px,5.5vw,92px);padding-right:0}
+@media(max-width:640px){
+.fgrid{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;column-gap:0;row-gap:34px;margin-top:48px;padding-bottom:44px}
+.fgrid .fgroup:nth-child(1),.fgrid .fgroup:nth-child(2){padding-right:16px}
+.fgrid .fgroup:nth-child(3),.fgrid .fgroup:nth-child(4){padding-left:16px}
+.fgrid h4{font-size:10px;letter-spacing:.22em;gap:8px;margin-bottom:14px}
+.fgrid h4:before{width:14px}
+.fgrid p,.fgrid a{font-size:13.5px;line-height:1.95;overflow-wrap:anywhere}
+.fbase{font-size:10.5px;letter-spacing:.1em}
+}
+@media(max-width:380px){
+.fgrid .fgroup:nth-child(1),.fgrid .fgroup:nth-child(2){padding-right:12px}
+.fgrid .fgroup:nth-child(3),.fgrid .fgroup:nth-child(4){padding-left:12px}
+.fgrid p,.fgrid a{font-size:12.5px}
+}
+/* page switching: 3D cube-out. The outgoing page rotates away in space —
+   swinging back and sliding out like a cube face — under a soft bronze
+   glow; the incoming page rotates in from the opposite side and settles
+   flat. Each page carries its own perspective() in the keyframes, so the
+   fixed header and chat button are never disturbed. Reduced-motion
+   visits still swap instantly (handled in the script). */
+.page.cube-out{animation:cubeOut .42s cubic-bezier(.55,.06,.35,1) both;transform-origin:18% 50%;will-change:transform,opacity,filter}
+@keyframes cubeOut{0%{transform:perspective(1500px) rotateY(0deg) translateX(0) translateZ(0) scale(1);opacity:1;filter:brightness(1)}100%{transform:perspective(1500px) rotateY(-64deg) translateX(-30%) translateZ(-140px) scale(.94);opacity:0;filter:brightness(.5)}}
+.page.active.cube-in{animation:cubeIn .58s cubic-bezier(.19,1,.22,1) both;transform-origin:82% 50%;will-change:transform,opacity,filter}
+@keyframes cubeIn{0%{transform:perspective(1500px) rotateY(56deg) translateX(24%) translateZ(-140px) scale(.95);opacity:0;filter:brightness(.65)}100%{transform:perspective(1500px) rotateY(0deg) translateX(0) translateZ(0) scale(1);opacity:1;filter:brightness(1)}}
+/* the old flat curtain becomes a bronze glow + wordmark riding the cube
+   edge — it tints the switch without ever hiding the rotating pages */
+#ptrans{background:radial-gradient(72% 56% at 50% 42%,rgba(164,131,79,.26) 0%,rgba(18,14,9,.5) 80%);transform:none;opacity:0;transition:opacity .3s ease}
+#ptrans.cover{transform:none;opacity:1;transition:opacity .22s ease}
+#ptrans.cover .ptmark{opacity:1;transition:opacity .18s ease .1s}
+#ptrans.reveal{transform:none;opacity:0;transition:opacity .34s ease}
 </style>
 </head>
 <body>
@@ -1077,11 +1120,12 @@ let currentPage='home';
 function updateHeader(){header.classList.toggle('solid',currentPage!=='home'||window.scrollY>window.innerHeight*0.82)}
 window.addEventListener('scroll',updateHeader,{passive:true});
 function swapPage(name,fromHash){currentPage=name;Object.keys(PAGES).forEach(k=>document.getElementById(PAGES[k]).classList.toggle('active',k===name));window.scrollTo({top:0});updateHeader();observeRv();wakeImages(document.getElementById(PAGES[name]));if(!fromHash){try{history.replaceState(null,'',name==='home'?'#':'#'+name)}catch(e){}}}
-/* page transition: a bronze-veil curtain draws down, the page swaps beneath
-   it at the covered midpoint, then the veil lifts from the bottom. The first
+/* page transition: 3D cube-out. The current page rotates away in space
+   like a cube face sliding out, a bronze glow rides the switch, then the
+   new page rotates in from the opposite side and settles flat. The first
    navigation (and any reduced-motion visit) swaps instantly, as before. */
 let ptArmed=false,ptBusy=false;
-function showPage(name,fromHash){if(!PAGES[name])name='home';const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!ptArmed||reduce||ptBusy||name===currentPage){swapPage(name,fromHash);ptArmed=true;return}ptBusy=true;const pt=document.getElementById('ptrans');pt.classList.remove('reveal');void pt.offsetWidth;pt.classList.add('cover');setTimeout(()=>{swapPage(name,fromHash);pt.classList.remove('cover');pt.classList.add('reveal');setTimeout(()=>{pt.classList.remove('reveal');ptBusy=false},580)},360)}
+function showPage(name,fromHash){if(!PAGES[name])name='home';const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!ptArmed||reduce||ptBusy||name===currentPage){swapPage(name,fromHash);ptArmed=true;return}ptBusy=true;const pt=document.getElementById('ptrans');const oldEl=document.getElementById(PAGES[currentPage]);pt.classList.remove('reveal');void pt.offsetWidth;pt.classList.add('cover');oldEl.classList.add('cube-out');setTimeout(()=>{oldEl.classList.remove('cube-out');swapPage(name,fromHash);const newEl=document.getElementById(PAGES[name]);newEl.classList.add('cube-in');pt.classList.remove('cover');pt.classList.add('reveal');setTimeout(()=>{newEl.classList.remove('cube-in');pt.classList.remove('reveal');ptBusy=false},620)},430)}
 function goHome(e){if(e)e.preventDefault();showPage('home')}
 function showListings(status){showPage('listings');if(status!==undefined)setStatus(status);else renderGrid()}
 function goSection(id){showPage(PAGES[id]?id:'home')}
