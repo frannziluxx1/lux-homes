@@ -80,7 +80,8 @@ header.site.solid .menubtn{border-color:rgba(20,17,12,.3);background:rgba(20,17,
 .inquire{font-size:12px;letter-spacing:.32em;text-transform:uppercase;font-weight:500;color:inherit;border-bottom:1px solid var(--bronze);padding:6px 0 4px;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:560px){.inquire{display:none}.wordmark{letter-spacing:.3em;text-indent:.3em}}
 /* menu overlay */
-#menu{position:fixed;inset:0;background:var(--black);z-index:200;color:#fff;display:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#menu{position:fixed;inset:0;background:var(--black);z-index:200;color:#fff;display:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+#menu::-webkit-scrollbar{display:none;width:0;height:0}
 #menu.open{display:block;animation:menufade .5s ease both}
 @keyframes menufade{from{opacity:0}to{opacity:1}}
 #menu .mwrap{min-height:100%;display:flex;flex-direction:column}
@@ -407,12 +408,17 @@ input[type=range]{width:100%;accent-color:var(--bronze)}
 .hero .hcap>*{animation:hcapin 1.2s cubic-bezier(.19,1,.22,1) both}
 .hero .hcap>*:nth-child(2){animation-delay:.18s}
 @keyframes hcapin{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-/* menu upgrade */
-#menu{background:#000}
+/* menu upgrade: frosted glass over the page, scrollbar hidden */
+#menu{background:linear-gradient(155deg,rgba(34,28,19,.58) 0%,rgba(13,12,9,.5) 46%,rgba(22,17,11,.62) 100%);backdrop-filter:blur(30px) saturate(1.45) brightness(.94);-webkit-backdrop-filter:blur(30px) saturate(1.45) brightness(.94);scrollbar-width:none;-ms-overflow-style:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 140px rgba(0,0,0,.3)}
+#menu::-webkit-scrollbar{display:none;width:0;height:0}
 main,footer,.chatfab{transition:filter .5s ease}
 header.site{transition:background .45s ease,color .45s ease,box-shadow .45s ease,filter .5s ease}
-body.menu-open main,body.menu-open header.site,body.menu-open footer,body.menu-open .chatfab{filter:blur(7px)}
-#menu .mtop{background:#000}
+#menu .mtop{background:linear-gradient(180deg,rgba(18,15,11,.5) 55%,rgba(18,15,11,0));backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35)}
+#menu .mph{border:1px solid rgba(255,255,255,.22);box-shadow:0 26px 54px rgba(0,0,0,.38)}
+.mlinks a{text-shadow:0 1px 14px rgba(0,0,0,.35);border-bottom-color:rgba(255,255,255,.14)}
+.mlinks a:hover{background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,0) 72%)}
+.mcontact,.mhours{text-shadow:0 1px 10px rgba(0,0,0,.3)}
+#menu .mfoot{border-top-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
 .mlinks a .mnum{font-family:var(--sans);font-size:11px;letter-spacing:.3em;color:var(--bronze);font-weight:600;flex-shrink:0;transform:translateY(-4px)}
 #menu.open .mlinks a:nth-child(6){animation-delay:.46s}
 .closex{border:1px solid rgba(255,255,255,.3);border-radius:50%;transition:border-color .3s,transform .45s}
@@ -884,6 +890,57 @@ const bandVids=Array.prototype.slice.call(document.querySelectorAll('.band video
 let pTick=false;
 function bandParallax(){bandVids.forEach(v=>{const r=v.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>window.innerHeight)return;const p=(r.top+r.height/2-window.innerHeight/2)/window.innerHeight;v.style.transform='scale(1.14) translateY('+(p*-4.5).toFixed(2)+'%)'});pTick=false}
 if(bandVids.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){window.addEventListener('scroll',()=>{if(!pTick){pTick=true;requestAnimationFrame(bandParallax)}},{passive:true});bandParallax()}
+/* video sound: play in view, pause out of view; muted until first interaction */
+(function(){
+var vids=Array.prototype.slice.call(document.querySelectorAll('.hero video, .band video'));
+if(!vids.length)return;
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){vids.forEach(function(v){v.muted=true;v.pause()});return}
+var interacted=false;
+var visible=new Set();
+function apply(v){
+if(visible.has(v)){
+v.muted=!interacted;
+if(interacted){try{v.volume=0.65}catch(e){}}
+var p=v.play();
+if(p&&p.catch){p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})})}
+}else{
+v.pause();
+v.muted=true;
+}
+}
+function applyAll(){vids.forEach(apply)}
+function onInteract(){
+if(interacted)return;
+interacted=true;
+applyAll();
+}
+['pointerdown','touchstart','keydown','click'].forEach(function(evt){window.addEventListener(evt,onInteract,{passive:true})});
+if('IntersectionObserver' in window){
+var io=new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+if(en.intersectionRatio>=0.25){visible.add(en.target)}else{visible.delete(en.target)}
+apply(en.target);
+});
+},{threshold:[0,0.25,0.5]});
+vids.forEach(function(v){v.muted=true;io.observe(v)});
+}else{
+function check(){
+vids.forEach(function(v){
+var r=v.getBoundingClientRect();
+var vis=r.bottom>0&&r.top<window.innerHeight&&r.width>0&&r.height>0;
+var ratio=vis?(Math.min(r.bottom,window.innerHeight)-Math.max(r.top,0))/r.height:0;
+if(ratio>=0.25){visible.add(v)}else{visible.delete(v)}
+apply(v);
+});
+}
+window.addEventListener('scroll',check,{passive:true});
+window.addEventListener('resize',check);
+check();
+}
+document.addEventListener('visibilitychange',function(){
+if(document.hidden){vids.forEach(function(v){v.pause()})}else{applyAll()}
+});
+})();
 /* init */
 document.getElementById('nameField').style.display='none';
 updateAuthBtn();renderCarousel();renderAreas();renderFlagship();renderAgents();renderGrid();updateSavedCount();observeRv();updateHeader();
