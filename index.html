@@ -518,6 +518,62 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .chat-msgs::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 textarea{scrollbar-width:none!important;-ms-overflow-style:none!important}
 textarea::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+/* ===== FOOTER PREMIUM: dark close, bronze light, living details =====
+   Layered over the base footer rules. Same content, same two grouped
+   columns — richer surface, subtle motion, nothing static. */
+footer{position:relative;overflow:hidden;border-top:0;color:#e9e4d6;padding-top:clamp(88px,10vw,128px);background:radial-gradient(85% 55% at 50% 0%,rgba(164,131,79,.16) 0%,rgba(164,131,79,0) 62%),linear-gradient(180deg,#16130e 0%,var(--black) 38%,#070605 100%)}
+footer:before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:rgba(255,255,255,.09)}
+footer .wrap{position:relative;z-index:1}
+.fshine{position:absolute;top:0;left:0;width:36%;height:2px;background:linear-gradient(90deg,transparent,var(--bronze),transparent);animation:fshine 7.5s ease-in-out infinite;pointer-events:none}
+@keyframes fshine{0%{transform:translateX(-115%)}58%,100%{transform:translateX(315%)}}
+.fwater{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-family:var(--serif);font-size:clamp(110px,16.5vw,240px);letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;white-space:nowrap;color:rgba(233,228,214,.032);pointer-events:none;user-select:none;animation:fdrift 26s ease-in-out infinite alternate}
+@keyframes fdrift{from{transform:translateX(-51.6%)}to{transform:translateX(-48.4%)}}
+/* medallion: bronze ring with a slow-turning dashed orbit */
+.fhero{text-align:center}
+.fmono{width:78px;height:78px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:27px;letter-spacing:.05em;color:#e8dfc9;background:rgba(255,255,255,.03);position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 38px rgba(0,0,0,.35)}
+.fmono:before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(196,158,102,.6)}
+.fmono:after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px dashed rgba(196,158,102,.35);animation:fspin 44s linear infinite}
+@keyframes fspin{to{transform:rotate(360deg)}}
+/* wordmark: a soft gold sheen crosses the letters, then rests */
+footer .fmark{color:#fff;margin-top:32px;background:linear-gradient(100deg,#fff 38%,#ecd3a0 50%,#fff 62%);background-size:230% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fsheen 8.5s ease-in-out infinite}
+@keyframes fsheen{0%{background-position:125% 0}46%,100%{background-position:-25% 0}}
+footer .ftag{color:#a79e8c;display:flex;align-items:center;justify-content:center;gap:18px}
+footer .ftag:before,footer .ftag:after{content:"";width:46px;height:1px;flex-shrink:0}
+footer .ftag:before{background:linear-gradient(90deg,transparent,rgba(196,158,102,.75))}
+footer .ftag:after{background:linear-gradient(90deg,rgba(196,158,102,.75),transparent)}
+/* newsletter: frosted pill with a filled bronze action */
+.newsrow{margin-top:54px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);border-radius:99px;padding:7px;align-items:center;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 48px rgba(0,0,0,.32);transition:border-color .35s ease,background .35s ease}
+.newsrow:focus-within{border-color:rgba(196,158,102,.7);background:rgba(255,255,255,.06)}
+.newsrow input{border:0;border-bottom:0;padding:12px 20px;color:#fff}
+.newsrow input::placeholder{color:#8d8578}
+.newsrow input:focus{border-bottom:0}
+.newsrow button{background:var(--bronze);color:#fff;border:0;border-bottom:0;border-radius:99px;padding:14px 30px;min-height:50px;transition:background .3s ease,transform .2s ease}
+.newsrow button:hover{background:var(--bronze2)}
+.newsrow button:active{transform:scale(.96)}
+.newsrow button:focus-visible{outline:2px solid #e8dfc9;outline-offset:3px}
+/* grouped columns on the dark surface */
+.fcol:last-child{border-left:1px solid rgba(255,255,255,.1)}
+.fgroup{border-top:1px solid rgba(255,255,255,.09);padding-top:24px;position:relative;transition:transform .5s cubic-bezier(.19,1,.22,1)}
+.fgroup:after{content:"";position:absolute;top:-1px;left:0;height:1px;width:0;background:var(--bronze);transition:width .65s cubic-bezier(.19,1,.22,1)}
+.fgroup:hover{transform:translateY(-3px)}
+.fgroup:hover:after{width:100%}
+.fgrid h4{color:#d8b988;font-weight:600;display:flex;align-items:center;gap:12px}
+.fgrid h4:before{content:"";width:24px;height:1px;background:var(--bronze);flex-shrink:0;transition:width .45s cubic-bezier(.19,1,.22,1)}
+.fgroup:hover h4:before{width:40px}
+.fgrid p{color:#cfc8b8}
+.fgrid a{color:#cfc8b8;position:relative;transition:color .3s ease,transform .35s cubic-bezier(.19,1,.22,1)}
+.fgrid a:before{content:"\2192";position:absolute;left:-24px;top:50%;transform:translate(-6px,-50%);color:var(--bronze);font-size:13px;line-height:1;opacity:0;transition:opacity .3s ease,transform .35s ease}
+.fgrid a:hover{color:#fff;transform:translateX(6px)}
+.fgrid a:hover:before{opacity:1;transform:translate(0,-50%)}
+.fgrid a:focus-visible{outline:2px solid var(--bronze);outline-offset:3px;color:#fff}
+.fbase{border-top:1px solid rgba(255,255,255,.1);color:#a79e8c}
+@media(max-width:640px){
+.fcol:last-child{border-left:0}
+.fgrid{row-gap:42px}
+.fwater{font-size:clamp(84px,24vw,130px)}
+.newsrow button{padding:14px 22px}
+footer .ftag:before,footer .ftag:after{width:28px}
+}
 @media(prefers-reduced-motion:reduce){
 *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 .rv,.rv-l,.rv-r,.rv-z{opacity:1;transform:none}
@@ -581,7 +637,8 @@ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='
 <main id="viewHome" class="page active">
 <!-- HERO -->
 <section class="hero">
-<div class="hbg"><video autoplay muted loop playsinline preload="auto" poster="assets/asset-003.jpg" aria-label="Video tour through a bright, modern luxury home"><source src="assets/asset-004.mp4" type="video/mp4"><img src="assets/asset-004.jpg" alt="Luxury home with pool at dusk in Lekki, Lagos"></video></div>
+<div class="hbg"><video autoplay muted loop playsinline preload="auto" poster="assets/asset-003.jpg" aria-label="Video tour through a bright, modern luxury home"><source src="assets/asset-004.mp4" type="video/mp4" media="(min-width: 769px)">
+<source src="assets/asset-004-1080p.mp4" type="video/mp4"><img src="assets/asset-004.jpg" alt="Luxury home with pool at dusk in Lekki, Lagos"></video></div>
 <div class="hcap"><div class="micro">Lagos · Abuja · Port Harcourt · Ibadan · Enugu</div><p>Step Inside Nigeria's Finest Homes</p></div>
 </section>
 
@@ -611,7 +668,8 @@ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='
 </section>
 
 <!-- VIDEO BAND -->
-<section class="band band--feature"><video autoplay muted loop playsinline preload="metadata" poster="assets/asset-006.jpg" aria-label="Video tour through a bright, elegant living room"><source src="assets/asset-007.mp4" type="video/mp4"></video>
+<section class="band band--feature"><video autoplay muted loop playsinline preload="metadata" poster="assets/asset-006.jpg" aria-label="Video tour through a bright, elegant living room"><source src="assets/asset-007.mp4" type="video/mp4" media="(min-width: 769px)">
+<source src="assets/asset-007-1080p.mp4" type="video/mp4"></video>
 <div class="bcap rv"><div class="micro">The Art of Arrival</div><div class="q">"A home is not measured in square metres alone, but in the life it makes possible."</div></div>
 </section>
 
@@ -645,7 +703,8 @@ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='
 </div></section>
 
 <!-- VIDEO BAND 2 -->
-<section class="band"><video autoplay muted loop playsinline preload="metadata" poster="assets/asset-011.jpg" aria-label="Video tour gliding through a sunlit dining and living space"><source src="assets/asset-012.mp4" type="video/mp4"></video>
+<section class="band"><video autoplay muted loop playsinline preload="metadata" poster="assets/asset-011.jpg" aria-label="Video tour gliding through a sunlit dining and living space"><source src="assets/asset-012.mp4" type="video/mp4" media="(min-width: 769px)">
+<source src="assets/asset-012-1080p.mp4" type="video/mp4"></video>
 <div class="bcap rv"><div class="micro">Inspections</div><div class="q">See every home in person, or by live video tour — wherever you are in the world.</div></div>
 </section>
 
@@ -751,22 +810,23 @@ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='
 </div>
 </main>
 
-<footer><div class="wrap">
+<footer><span class="fwater" aria-hidden="true">Lux Homes</span><span class="fshine" aria-hidden="true"></span><div class="wrap">
+<div class="fhero rv-z"><div class="fmono" aria-hidden="true">LH</div>
 <div class="fmark">Lux Homes</div>
-<div class="ftag">Homes of Rare Character · Nigeria</div>
-<form class="newsrow" onsubmit="submitNewsletter(event)"><input type="email" id="nlEmail" required placeholder="Your email address" aria-label="Email address for newsletter"><button type="submit">Subscribe</button></form>
+<div class="ftag">Homes of Rare Character · Nigeria</div></div>
+<form class="newsrow rv d1" onsubmit="submitNewsletter(event)"><input type="email" id="nlEmail" required placeholder="Your email address" aria-label="Email address for newsletter"><button type="submit">Subscribe</button></form>
 <div id="nlMsg" style="text-align:center;margin-top:16px"></div>
 <div class="fgrid">
-<div class="fcol">
-<div><h4>Contact</h4><p>0806 742 8815<br>hello@luxhomes.ng<br>Mon–Sat, 9am–7pm</p></div>
-<div><h4>Head Office</h4><p>32 Adeyemo Alakija Street<br>Victoria Island<br>Lagos, Nigeria</p></div>
+<div class="fcol rv-l">
+<div class="fgroup"><h4>Contact</h4><p>0806 742 8815<br>hello@luxhomes.ng<br>Mon–Sat, 9am–7pm</p></div>
+<div class="fgroup"><h4>Head Office</h4><p>32 Adeyemo Alakija Street<br>Victoria Island<br>Lagos, Nigeria</p></div>
 </div>
-<div class="fcol">
-<div><h4>Explore</h4><a href="#" onclick="footGo(event,'listings')">Exclusive Listings</a><a href="#" onclick="footGo(event,'sale')">Homes for Sale</a><a href="#" onclick="footGo(event,'rent')">Homes for Rent</a><a href="#" onclick="footGo(event,'areas')">Featured Areas</a></div>
-<div><h4>Company</h4><a href="#" onclick="footGo(event,'agents')">Our Agents</a><a href="#" onclick="footGo(event,'support')">Support & FAQs</a><a href="#" onclick="footGo(event,'inquire')">Sell With Us</a><a href="#" onclick="footGo(event,'saved')">Saved Homes</a></div>
+<div class="fcol rv-r">
+<div class="fgroup"><h4>Explore</h4><a href="#" onclick="footGo(event,'listings')">Exclusive Listings</a><a href="#" onclick="footGo(event,'sale')">Homes for Sale</a><a href="#" onclick="footGo(event,'rent')">Homes for Rent</a><a href="#" onclick="footGo(event,'areas')">Featured Areas</a></div>
+<div class="fgroup"><h4>Company</h4><a href="#" onclick="footGo(event,'agents')">Our Agents</a><a href="#" onclick="footGo(event,'support')">Support & FAQs</a><a href="#" onclick="footGo(event,'inquire')">Sell With Us</a><a href="#" onclick="footGo(event,'saved')">Saved Homes</a></div>
 </div>
 </div>
-<div class="fbase"><span>© 2026 Lux Homes. All rights reserved.</span><span>Every listing is visited and checked before it goes live.</span></div>
+<div class="fbase rv"><span>© 2026 Lux Homes. All rights reserved.</span><span>Every listing is visited and checked before it goes live.</span></div>
 </div></footer>
 
 <!-- DETAIL MODAL -->
